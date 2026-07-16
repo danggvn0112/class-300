@@ -1,0 +1,41 @@
+{
+  "entities": {
+    "Class": {
+      "title": "Class",
+      "description": "A teaching class",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "grade": { "type": "number" },
+        "academic_year": { "type": "string" },
+        "student_count": { "type": "number" }
+      },
+      "required": ["id", "name"]
+    },
+    "Device": {
+      "title": "Device",
+      "description": "A registered device",
+      "type": "object",
+      "properties": {
+        "deviceId": { "type": "string" },
+        "deviceName": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "blocked"] },
+        "allowedClasses": { "type": "array", "items": { "type": "string" } },
+        "requestTime": { "type": "number" },
+        "lastActive": { "type": "number" }
+      },
+      "required": ["deviceId", "status"]
+    }
+  },
+  "firestore": {
+    "classes": {
+      "schema": "Class",
+      "description": "Collection of classes"
+    },
+    "devices": {
+      "schema": "Device",
+      "description": "Collection of registered devices"
+    }
+  }
+}

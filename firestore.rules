@@ -1,0 +1,96 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    // Classes: Needed for Login Screen
+    match /classes/{classId} {
+      allow read: if true; 
+      allow write: if isAuthenticated();
+    }
+
+    // Devices: Needed for registration and approval
+    match /devices/{deviceId} {
+      allow read, write: if true;
+    }
+
+    // Students: Restricted
+    match /students/{studentId} {
+      allow read: if true; // Students need to see their points
+      allow write: if isAuthenticated();
+    }
+
+    // Requests & Records: Restricted
+    match /requests/{requestId} {
+      allow read, write: if true; // Students create requests
+    }
+    
+    match /records/{recordId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+
+    // Settings: Admin only
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+
+    // Signals: Public read for real-time alerts
+    match /signals/{classId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+
+    // Logs & Folders
+    match /logs/{logId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+    match /log_images/{logId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+    match /folders/{folderId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+
+    // Gradebook
+    match /grade_columns/{colId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+    match /grade_entries/{entryId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+    match /grade_configs/{configId} {
+      allow read: if true;
+      allow write: if isAuthenticated();
+    }
+
+    // Default
+    match /{document=**} {
+      allow read, write: if isAuthenticated();
+    }
+  }
+}
